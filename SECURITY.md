@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report security problems privately through GitHub private vulnerability reporting:
-[open a private report](https://github.com/Saivignesh-1177/field-manual/security/advisories/new)
+[open a private report](https://github.com/Keelhold/field-manual/security/advisories/new)
 (Security tab, then "Report a vulnerability"). Do not open a public issue for a suspected vulnerability.
 
 Include what you tested, the steps to reproduce and what you observed.

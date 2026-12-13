@@ -185,7 +185,7 @@ LOGO = ('<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width
         + "".join(f'<rect x="31.5" y="{3 + i * 4.4:.1f}" width="7" height="4.4" fill="{c}"/>' for i, c in enumerate(ZONE_COLOURS))
         + '<path d="M7 11h18M7 17h18M7 23h12" stroke="#111" stroke-width="2.4"/></svg>')
 
-BASE_URL = "https://saivignesh-1177.github.io/field-manual/"
+BASE_URL = "https://keelhold.github.io/field-manual/"
 # No inline scripts anywhere, so scripts can be locked to this site. Styles keep 'unsafe-inline' for the form tools' style attributes.
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
        "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
