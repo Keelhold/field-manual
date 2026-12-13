@@ -746,3 +746,12 @@ article, .zpanel { overflow-wrap: break-word; }
 .zlegend, .dctl dt, .dctl dd, .ds-in, .crumbs, .code-head, .copy-btn, .chap .cc, .count, .kv dt, .issue dt, .zrow .zl, .pl-no,
 .dl-list .ext, .phase li .k, .phase .dates, .search-res li a .r, .zpanel .zcode, .btn.small, kbd, th, .side-list .n, .toc .n { letter-spacing: 0; }
 .zgrid thead th, .zgrid tbody th, .thumbs .tab span, .zchip, .fchip, .flag, .ds-in, .dctl, .crumbs, .code-head, .side-lbl, .zlegend, .pl-no { text-rendering: geometricPrecision; }
+
+/* fill-in commands and runbook checklists (phase 1) */
+.fillbox { border: 1px solid var(--rule, #ccc); padding: .5em .8em; margin: 1em 0; }
+.fillbox summary { cursor: pointer; font-weight: 600; }
+.fill-grid { display: grid; grid-template-columns: max-content 1fr; gap: .4em .8em; align-items: center; margin: .6em 0; }
+.fill-grid label { font-family: var(--mono, monospace); font-size: .85rem; }
+.fill.set { outline: 1px dashed currentColor; outline-offset: 1px; }
+.ckbar { display: flex; gap: .8em; align-items: center; margin: .6em 0 1em; font-size: .9rem; }
+.step-check { margin-right: .5em; width: 16px; height: 16px; vertical-align: -2px; accent-color: var(--ink); }

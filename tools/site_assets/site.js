@@ -306,4 +306,85 @@
   /* ---------- role switcher in sidebar */
   var sw = $("#role-switch");
   if (sw) sw.addEventListener("change", function () { if (sw.value) location.href = ROOT + sw.value; });
+
+  /* ---------- print buttons (no inline handlers: the security policy forbids them) */
+  $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "{}"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return {}; } }
+
+  /* ---------- fill-in commands: type a value once, every <placeholder> in the page's commands fills itself in.
+     Values stay in this browser (localStorage) and are shared across pages, so account and region carry over. */
+  var PH = /<([A-Za-z][\w.:-]*(?: [\w.:-]+){0,3}(?:\.\.\.)?)>/g, FILL_KEY = "fm-fill";
+  var pres = $$(".code pre"), names = [];
+  pres.forEach(function (pre) {
+    var walk = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walk.nextNode())) if (PH.test(n.nodeValue)) nodes.push(n);
+    PH.lastIndex = 0;
+    nodes.forEach(function (node) {
+      var frag = document.createDocumentFragment(), text = node.nodeValue, last = 0, m;
+      PH.lastIndex = 0;
+      while ((m = PH.exec(text))) {
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var sp = document.createElement("span");
+        sp.className = "fill"; sp.setAttribute("data-k", m[1]); sp.setAttribute("data-ph", m[0]); sp.textContent = m[0];
+        frag.appendChild(sp);
+        if (names.indexOf(m[1]) < 0) names.push(m[1]);
+        last = m.index + m[0].length;
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  });
+  var art = $("article.doc");
+  if (names.length && art) {
+    var vals = store(FILL_KEY), box = document.createElement("details");
+    box.className = "fillbox"; box.open = names.some(function (k) { return vals[k]; });
+    box.innerHTML = '<summary>Fill in the commands (' + names.length + ' values, kept only in this browser)</summary><div class="fill-grid"></div>' +
+      '<button type="button" class="btn small" data-fill-clear>Clear values</button>';
+    var grid = $(".fill-grid", box);
+    names.forEach(function (k, i) {
+      var lab = document.createElement("label"), inp = document.createElement("input");
+      lab.textContent = k; lab.setAttribute("for", "fill-" + i);
+      inp.id = "fill-" + i; inp.className = "input"; inp.value = vals[k] || ""; inp.setAttribute("data-k", k);
+      inp.autocomplete = "off"; inp.spellcheck = false;
+      inp.addEventListener("input", function () { vals[k] = inp.value.trim(); if (!vals[k]) delete vals[k]; store(FILL_KEY, vals); applyFill(); });
+      grid.appendChild(lab); grid.appendChild(inp);
+    });
+    $("[data-fill-clear]", box).addEventListener("click", function () {
+      names.forEach(function (k) { delete vals[k]; }); store(FILL_KEY, vals);
+      $$("input", grid).forEach(function (i) { i.value = ""; }); applyFill();
+    });
+    var anchor = $(".dochead", art) || art.firstChild;
+    anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    var applyFill = function () {
+      $$(".fill").forEach(function (sp) { var v = vals[sp.getAttribute("data-k")]; sp.textContent = v || sp.getAttribute("data-ph"); sp.classList.toggle("set", !!v); });
+    };
+    applyFill();
+  }
+
+  /* ---------- runbooks as tick-off checklists; progress stays in this browser, per page */
+  if (art && art.classList.contains("kind-runbook")) {
+    var CK = "fm-check:" + location.pathname, done = store(CK), items = [];
+    $$("h3[id]", art).forEach(function (h) { items.push({ el: h, id: "s:" + h.id, label: "Step done" }); });
+    $$(".task-list-item-checkbox", art).forEach(function (c, i) { items.push({ el: c, id: "t:" + i }); });
+    if (items.length) {
+      var bar = document.createElement("div");
+      bar.className = "ckbar"; bar.setAttribute("aria-live", "polite");
+      bar.innerHTML = '<span class="ck-n"></span> <button type="button" class="btn small" data-ck-reset>Start over</button>';
+      var count = function () { var n = items.filter(function (it) { return done[it.id]; }).length; $(".ck-n", bar).textContent = n + " of " + items.length + " ticked (saved in this browser)"; };
+      items.forEach(function (it) {
+        var c = it.el;
+        if (it.el.tagName !== "INPUT") {
+          c = document.createElement("input"); c.type = "checkbox"; c.className = "step-check"; c.setAttribute("aria-label", it.label + ": " + it.el.textContent.trim().slice(0, 80));
+          it.el.insertBefore(c, it.el.firstChild);
+        }
+        c.disabled = false; c.removeAttribute("disabled"); c.checked = !!done[it.id]; it.box = c;
+        c.addEventListener("change", function () { if (c.checked) done[it.id] = 1; else delete done[it.id]; store(CK, done); count(); });
+      });
+      $("[data-ck-reset]", bar).addEventListener("click", function () { done = {}; store(CK, done); items.forEach(function (it) { it.box.checked = false; }); count(); });
+      var at = $(".fillbox", art) || $(".dochead", art) || art.firstChild;
+      at.parentNode.insertBefore(bar, at.nextSibling);
+      count();
+    }
+  }
 })();

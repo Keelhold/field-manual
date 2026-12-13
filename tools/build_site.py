@@ -185,8 +185,10 @@ LOGO = ('<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width
         + "".join(f'<rect x="31.5" y="{3 + i * 4.4:.1f}" width="7" height="4.4" fill="{c}"/>' for i, c in enumerate(ZONE_COLOURS))
         + '<path d="M7 11h18M7 17h18M7 23h12" stroke="#111" stroke-width="2.4"/></svg>')
 
-THEME_INIT = ("<script>(function(){try{var t=localStorage.getItem('fm-theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';"
-              "document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>")
+BASE_URL = "https://saivignesh-1177.github.io/field-manual/"
+# No inline scripts anywhere, so scripts can be locked to this site. Styles keep 'unsafe-inline' for the form tools' style attributes.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+       "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'")
 
 NAV = [("roles/index.html", "Chapters"), ("map.html", "Zone index"), ("tools/index.html", "Forms"),
        ("shared/index.html", "Shared"), ("downloads.html", "Supplements")]
@@ -238,13 +240,14 @@ def page(out: str, title: str, body: str, *, desc: str = "", active: str = "", s
 <html lang="en" data-root="{r}" data-theme="light">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full_title)}</title>
 <meta name="description" content="{esc(desc or 'Open field manual for 14 cloud and security roles: handbooks, cheat sheets, templates and runbooks mapped to 8 security zones.')}">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{r}assets/favicon.svg" type="image/svg+xml">
 {preload}<link rel="stylesheet" href="{r}assets/site.css">
-{THEME_INIT}
+<script src="{r}assets/theme.js"></script>
 {head_extra}
 </head>
 <body>
@@ -825,7 +828,36 @@ def doc_control(d: Doc, docno: str, rev: str) -> str:
     for k, label in (("owner", "Owner"), ("next_review", "Next review"), ("classification", "Class")):
         if d.fm.get(k):
             rows.append((label, d.fm[k]))
+    if d.kind in ("Template", "Runbook", "Shared template"):
+        rows.append(("Last checked", last_checked(d.src)))
     return '<dl class="dctl">' + "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in rows) + "</dl>"
+
+
+def last_checked(src: Path) -> str:
+    """Date of the source file's last commit (CI checks out full history); falls back to today for uncommitted files."""
+    import datetime
+    import subprocess
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", str(src)], cwd=ROOT, capture_output=True, text=True, timeout=20).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    return out or datetime.date.today().isoformat()
+
+
+def crawl_files(roles: dict) -> None:
+    """sitemap.xml, robots.txt and llms.txt for search engines and AI readers."""
+    pages = sorted(p.relative_to(SITE).as_posix() for p in SITE.rglob("*.html") if p.name != "404.html")
+    urls = "".join(f"<url><loc>{BASE_URL}{'' if u == 'index.html' else u}</loc></url>" for u in pages)
+    (SITE / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                                      + urls + "</urlset>\n", encoding="utf-8")
+    (SITE / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE_URL}sitemap.xml\n", encoding="utf-8")
+    lines = [f"# {SITE_NAME}", "", "> Free handbooks, cheat sheets, templates and runbooks for cloud and security roles, mapped to 8 security zones.",
+             "", "## Roles", ""]
+    lines += [f"- [{r['title']}]({BASE_URL}roles/{s}/index.html): handbook, [cheat sheet]({BASE_URL}roles/{s}/cheatsheet.html), "
+              f"[templates]({BASE_URL}roles/{s}/templates/index.html), [runbooks]({BASE_URL}roles/{s}/runbooks/index.html)" for s, r in roles.items()]
+    lines += ["", "## Other", "", f"- [Zone ownership index]({BASE_URL}map.html)", f"- [Shared templates]({BASE_URL}shared/index.html)",
+              f"- [Forms and tools]({BASE_URL}tools/index.html)", f"- [Downloads]({BASE_URL}downloads.html)", ""]
+    (SITE / "llms.txt").write_text("\n".join(lines), encoding="utf-8")
 
 
 def docx_name(d: Doc) -> str | None:
@@ -896,7 +928,7 @@ def render_doc(d: Doc, docs: list[Doc], roles: dict, downloads: set[str], zm: di
         actions.append(f'<a class="btn small primary" href="{rel(d.out, "tools/template-filler.html")}#{d.src.stem}">Fill this template</a>')
     if d.kind == "Zone map":
         actions.append(f'<a class="btn small primary" href="{rel(d.out, "map.html")}">Open the zone index plate</a>')
-    actions.append('<button class="btn small" type="button" onclick="window.print()">Print</button>')
+    actions.append('<button class="btn small" type="button" data-print>Print</button>')
     kicker = f'<p class="chapno">Chapter {CH[d.role]}</p>' if d.kind == "Handbook" else ""
     head = (crumbs(d.out, cr) + '<header class="dochead">' + kicker + f'<h1>{esc(d.title)}</h1>' + chips + doc_control(d, docno, rev) +
             f'<div class="page-actions no-print">{"".join(actions)}</div></header>')
@@ -1257,6 +1289,7 @@ def main() -> int:
     write("downloads.html", downloads_page(downloads))
     write("404.html", not_found())
     js_data("search-index.js", "FM_SEARCH", search)
+    crawl_files(roles)
 
     n_pages = len(list(SITE.rglob("*.html")))
     print(f"site: {n_pages} HTML pages, {len(search)} search records, {len(downloads)} downloads copied")
