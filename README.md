@@ -49,7 +49,7 @@ owns, contributes to, or is informed in each one, so a handoff never falls betwe
   Results and source links are in [review/REVIEW_REPORT.md](review/REVIEW_REPORT.md).
 - The review also fixed 111 problems outside the queue, for example KQL comparing a string column to a number, an AWS CLI page size over the API limit,
   and destructive steps that had no dry run.
-- Destructive commands carry a warning mark and show the read-only or dry-run form first.
+- Destructive commands carry a warning triangle (the mark [STYLE.md](STYLE.md) requires) and show the read-only or dry-run form first.
 - Numbers that are this manual's own defaults (sample sizes, SLA days, thresholds) are labelled "suggested default, tune to your environment".
   Numbers set by a regulation are cited instead.
 - Framework text (NIST, ISO, PCI, CIS, OWASP, MITRE) is never copied. Controls are cited by ID with a link to the official source.
