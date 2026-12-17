@@ -42,15 +42,15 @@ tabletop exercise kit, on-call handoff, KPI/KRI dashboard, executive risk brief,
 Identity, Network, Data, Workload, Detection & Response, Governance, Delivery, AI Systems. The [zone map](shared/zones.md) shows who
 owns, contributes to, or is informed in each one, so a handoff never falls between two teams.
 
-## How I kept it accurate
+## How it is kept accurate
 
 - Every command, query, API version and control ID that a writer was not sure about went into a review queue
   ([review/QUEUE.md](review/QUEUE.md)). Each one was checked against official documentation and fixed, replaced or removed.
   Results and source links are in [review/REVIEW_REPORT.md](review/REVIEW_REPORT.md).
 - The review also fixed 111 problems outside the queue, for example KQL comparing a string column to a number, an AWS CLI page size over the API limit,
   and destructive steps that had no dry run.
-- Destructive commands carry ⚠️ and show the read-only or dry-run form first.
-- Numbers that are my own defaults (sample sizes, SLA days, thresholds) are labelled "suggested default, tune to your environment".
+- Destructive commands carry a warning triangle (the mark [STYLE.md](STYLE.md) requires) and show the read-only or dry-run form first.
+- Numbers that are this manual's own defaults (sample sizes, SLA days, thresholds) are labelled "suggested default, tune to your environment".
   Numbers set by a regulation are cited instead.
 - Framework text (NIST, ISO, PCI, CIS, OWASP, MITRE) is never copied. Controls are cited by ID with a link to the official source.
 - CI rebuilds everything from the Markdown, checks links, and blocks em dashes and filler words ([tools/lint.py](tools/lint.py)).
