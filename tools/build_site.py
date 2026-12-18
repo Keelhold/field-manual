@@ -1242,7 +1242,7 @@ def main() -> int:
             shutil.copytree(f, SITE / "assets" / f.name)
         else:
             shutil.copy2(f, SITE / "assets" / f.name)
-    (SITE / "assets" / "favicon.svg").write_text(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'), encoding="utf-8")
+    # favicon.svg is the approved Invictra cut mark, copied byte for byte from brand/mark2026/final
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
 
     # downloads (copied from dist/ if present)
