@@ -119,7 +119,7 @@ SigninLogs
 | CA policy targeted at apps | App sign-on policy (authentication policy) per app |
 | Authentication strength | Authenticator constraints in authentication policy rules (e.g. phishing resistant, hardware protected) |
 | Named locations | Network zones (IP and dynamic zones) |
-| Compliant device | Device assurance policies + device context in policy rules |
+| Compliant device | Device posture policies + device context in policy rules |
 | Report-only | No direct equivalent: test with a pilot group rule placed above the catch-all, then widen |
 
 ---
