@@ -3,7 +3,7 @@
 Purpose: move a user population from no MFA or weak MFA (SMS, voice, push without number matching) to enforced MFA, with phishing-resistant methods for privileged users, without a help desk flood.
 Use when: first MFA rollout, migrating from per-user MFA or security defaults to conditional access, removing SMS/voice, or rolling out passkeys/FIDO2.
 
-Owner: IAM engineering. Partners: service desk, endpoint team, comms. Anchors: NIST SP 800-53 IA-2(1), IA-2(2), IA-2(8), IA-5; NIST SP 800-63B-4 (authenticator assurance levels, final July 2025: https://csrc.nist.gov/pubs/sp/800/63/b/4/final); ISO/IEC 27001:2022 A.8.5; SOC 2 CC6.1; PCI DSS 4.0.1 8.4.1, 8.4.2, 8.4.3, 8.5.1; CIS Controls v8 6.3, 6.4, 6.5.
+Owner: IAM engineering. Partners: service desk, endpoint team, comms. Anchors: NIST SP 800-53 IA-2(1), IA-2(2), IA-2(8), IA-5; NIST SP 800-63B-4 (authenticator levels AAL1 to AAL3, final July 2025: https://csrc.nist.gov/pubs/sp/800/63/b/4/final); ISO/IEC 27001:2022 A.8.5; SOC 2 CC6.1; PCI DSS 4.0.1 8.4.1, 8.4.2, 8.4.3, 8.5.1; CIS Controls v8 6.3, 6.4, 6.5.
 
 ---
 

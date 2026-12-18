@@ -41,8 +41,8 @@ Re-review intervals are suggested defaults, tune to your environment.
 
 | # | Area | Question | Good answer includes |
 |---|---|---|---|
-| Q1 | Assurance | Provide your most recent independent assurance reports and certificates. | SOC 2 Type II within 12 months, or ISO 27001 certificate plus Statement of Applicability, scope covering the service we buy; PCI AOC if handling PAN |
-| Q2 | Assurance | List subservice providers (hosting, support, AI model providers) that handle our data. | Named providers, regions, and how they are assessed |
+| Q1 | Audit reports | Provide your most recent independent audit reports and certificates. | SOC 2 Type II within 12 months, or ISO 27001 certificate plus Statement of Applicability, scope covering the service we buy; PCI AOC if handling PAN |
+| Q2 | Audit reports | List subservice providers (hosting, support, AI model providers) that handle our data. | Named providers, regions, and how they are assessed |
 | Q3 | Identity | How do your staff authenticate to systems holding customer data? | SSO with MFA for all staff; phishing-resistant MFA for admins |
 | Q4 | Identity | Do you support SSO (SAML/OIDC) and SCIM for our users? | Yes, at the tier we are buying |
 | Q5 | Identity | How often is staff access to customer data reviewed and how fast is leaver access removed? | Quarterly review, removal within 1 business day |
@@ -110,7 +110,7 @@ Risk register entry R-2026-022 updated; POA&M items POA-2026-085 to 088 raised f
 ## Done when
 
 - [ ] Tier assigned from intake answers, not from spend alone.
-- [ ] Independent assurance report read, including exceptions, scope and CUECs, not only the cover page.
+- [ ] Independent audit report read, including exceptions, scope and CUECs, not only the cover page.
 - [ ] Every gap has a condition, a risk rating, or an explicit acceptance.
 - [ ] AI and subprocessor data flows confirmed in writing.
 - [ ] Contract clauses requested via Legal and confirmed in the signed version.
